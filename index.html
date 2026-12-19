@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trung Tâm Ôn Tập</title>
+  <style>
+    /* =====================================================================
+     * HỆ THỐNG BIẾN MÀU (LIGHT / DARK MODE)
+     * ===================================================================== */
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef2f7;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 18px 36px -10px rgba(15, 23, 42, 0.14);
+      --accent-hub: #4f46e5;
+      --accent-hub-soft: rgba(79, 70, 229, 0.1);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Màu chủ đạo 3 môn theo cấu hình */
+      --gd-color: #1d4ed8;
+      --gd-soft: rgba(29, 78, 216, 0.1);
+      --gd-border: rgba(29, 78, 216, 0.28);
+
+      --econ-color: #b45309;
+      --econ-soft: rgba(217, 119, 6, 0.12);
+      --econ-border: rgba(217, 119, 6, 0.32);
+
+      --triet-color: #0f766e;
+      --triet-soft: rgba(15, 118, 110, 0.1);
+      --triet-border: rgba(15, 118, 110, 0.28);
+
+      /* Trạng thái kiểm tra tệp */
+      --ok-bg: #ecfdf5;
+      --ok-text: #047857;
+      --ok-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-text: #b45309;
+      --warn-border: #fde68a;
+      --err-bg: #fef2f2;
+      --err-text: #b91c1c;
+      --err-border: #fecaca;
+      --info-bg: #eff6ff;
+      --info-text: #1d4ed8;
+      --info-border: #bfdbfe;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #090e1a;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --border-strong: #334155;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.48);
+      --shadow-lg: 0 20px 42px -12px rgba(0, 0, 0, 0.65);
+      --accent-hub: #818cf8;
+      --accent-hub-soft: rgba(129, 140, 248, 0.16);
+
+      --gd-color: #60a5fa;
+      --gd-soft: rgba(59, 130, 246, 0.16);
+      --gd-border: rgba(96, 165, 250, 0.35);
+
+      --econ-color: #fbbf24;
+      --econ-soft: rgba(245, 158, 11, 0.16);
+      --econ-border: rgba(251, 191, 36, 0.35);
+
+      --triet-color: #2dd4bf;
+      --triet-soft: rgba(20, 184, 166, 0.16);
+      --triet-border: rgba(45, 212, 191, 0.35);
+
+      --ok-bg: rgba(16, 185, 129, 0.15);
+      --ok-text: #6ee7b7;
+      --ok-border: rgba(16, 185, 129, 0.35);
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-text: #fcd34d;
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --err-bg: rgba(239, 68, 68, 0.15);
+      --err-text: #fca5a5;
+      --err-border: rgba(239, 68, 68, 0.35);
+      --info-bg: rgba(59, 130, 246, 0.15);
+      --info-text: #93c5fd;
+      --info-border: rgba(59, 130, 246, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* =====================================================================
+     * HEADER
+     * ===================================================================== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #1d4ed8, #0f766e);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px -4px rgba(29, 78, 216, 0.4);
+    }
+
+    .brand-text h1 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .brand-text p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color var(--transition), border-color var(--transition), transform 0.15s ease;
+      position: relative;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn-square {
+      width: 38px;
+      padding: 0;
+    }
+
+    .alert-dot {
+      display: none;
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #ef4444;
+      border: 2px solid var(--bg-surface);
+    }
+
+    .alert-dot.visible {
+      display: block;
+    }
+
+    .theme-icon-sun { display: none; }
+    .theme-icon-moon { display: block; }
+    html[data-theme="dark"] .theme-icon-sun { display: block; color: #fbbf24; }
+    html[data-theme="dark"] .theme-icon-moon { display: none; }
+
+    /* =====================================================================
+     * MAIN
+     * ===================================================================== */
+    main {
+      flex: 1;
+      padding: 24px 0 48px;
+    }
+
+    /* Thanh thông báo (Sandbox / Cảnh báo 404) */
+    .notice-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--info-border);
+      background-color: var(--info-bg);
+      color: var(--info-text);
+      font-size: 0.875rem;
+      line-height: 1.45;
+      flex-wrap: wrap;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    .notice-banner.visible {
+      display: flex;
+    }
+
+    .notice-banner.is-error {
+      border-color: var(--err-border);
+      background-color: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .notice-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .notice-content svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .notice-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid currentColor;
+      background-color: var(--bg-surface);
+      color: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .notice-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* Thanh tìm kiếm */
+    .search-bar-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 44px 13px 44px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.94rem;
+      font-family: inherit;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-hub);
+      box-shadow: 0 0 0 4px var(--accent-hub-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    /* Thẻ "Tiếp tục ôn tập" */
+    .recent-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+
+    .recent-banner.visible {
+      display: flex;
+    }
+
+    .recent-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .recent-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .recent-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .recent-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .recent-time {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .recent-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 11px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .recent-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    /* =====================================================================
+     * LƯỚI 3 THẺ MÔN HỌC
+     * ===================================================================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .cards-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .subject-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .subject-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background-color: var(--card-accent);
+    }
+
+    .subject-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--card-border);
+    }
+
+    .subject-card:focus-visible {
+      outline: 3px solid var(--card-accent);
+      outline-offset: 2px;
+    }
+
+    .subject-card.theme-gdqpan {
+      --card-accent: var(--gd-color);
+      --card-soft: var(--gd-soft);
+      --card-border: var(--gd-border);
+    }
+
+    .subject-card.theme-econ {
+      --card-accent: var(--econ-color);
+      --card-soft: var(--econ-soft);
+      --card-border: var(--econ-border);
+    }
+
+    .subject-card.theme-triet {
+      --card-accent: var(--triet-color);
+      --card-soft: var(--triet-soft);
+      --card-border: var(--triet-border);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background-color: var(--card-soft);
+      color: var(--card-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Badge trạng thái tệp */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      max-width: 195px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-badge.status-ok {
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .status-badge.status-matched {
+      background-color: var(--info-bg);
+      color: var(--info-text);
+      border-color: var(--info-border);
+    }
+
+    .status-badge.status-missing {
+      background-color: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+
+    .status-badge.status-preview {
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 1.16rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 14px;
+      flex: 1;
+    }
+
+    .card-file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      margin-bottom: 16px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 13px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--card-accent);
+    }
+
+    .card-arrow {
+      display: inline-flex;
+      align-items: center;
+      transition: transform var(--transition);
+    }
+
+    .subject-card:hover .card-arrow {
+      transform: translateX(4px);
+    }
+
+    /* Empty state */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 52px 24px;
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-state.visible { display: block; }
+    .empty-state h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .empty-state p { font-size: 0.87rem; color: var(--text-muted); margin-bottom: 16px; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: none;
+      background-color: var(--accent-hub);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity var(--transition), transform 0.15s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color var(--transition);
+    }
+
+    .btn-secondary:hover { background-color: var(--bg-subtle); }
+
+    /* =====================================================================
+     * MODAL (HƯỚNG DẪN / SỬA LỖI 404 & CÀI ĐẶT)
+     * ===================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background-color: rgba(2, 6, 23, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-header h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      background-color: var(--bg-subtle);
+    }
+
+    .modal-note {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background-color: var(--info-bg);
+      border: 1px solid var(--info-border);
+      color: var(--info-text);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .modal-note.warn {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .modal-note code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background-color: rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="dark"] .modal-note code {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .diag-item {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .diag-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .diag-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .diag-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .diag-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .diag-input:focus {
+      border-color: var(--accent-hub);
+      box-shadow: 0 0 0 3px var(--accent-hub-soft);
+    }
+
+    .suggest-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .suggest-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    .suggest-chip:hover {
+      border-color: var(--accent-hub);
+      background-color: var(--accent-hub-soft);
+    }
+
+    .guide-list {
+      padding-left: 18px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border-color);
+      padding: 18px 0;
+      text-align: center;
+      background-color: var(--bg-surface);
+    }
+
+    .footer p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    html[data-theme="dark"] .toast {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      .brand-text h1 { font-size: 1.12rem; }
+      .brand-text p { font-size: 0.78rem; }
+      .subject-card { padding: 18px; }
+      .share-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===================== HEADER ===================== -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Trung Tâm Ôn Tập</h1>
+          <p>3 môn học trọng tâm • Tự động kiểm tra đường dẫn</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="openDiagBtn" class="icon-btn icon-btn-square" title="Kiểm tra & Cài đặt link" aria-label="Kiểm tra và Cài đặt link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span id="diagAlertDot" class="alert-dot" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" id="shareBtn" class="icon-btn" title="Chia sẻ link trang chủ" aria-label="Chia sẻ link trang chủ">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          <span class="share-label">Chia sẻ link</span>
+        </button>
+
+        <button type="button" id="themeToggle" class="icon-btn icon-btn-square" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
+          <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN ===================== -->
+  <main>
+    <div class="container">
+      <!-- Banner thông báo môi trường xem trước / lỗi 404 -->
+      <section id="noticeBanner" class="notice-banner" role="status" aria-live="polite">
+        <div class="notice-content">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span id="noticeText"></span>
+        </div>
+        <button type="button" id="noticeActionBtn" class="notice-btn">Chẩn đoán &amp; Sửa lỗi 404</button>
+      </section>
+
+      <!-- Thanh tìm kiếm nhanh -->
+      <div class="search-bar-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Tìm nhanh môn học (vd: quoc phong, kinh te, triet hoc, flashcard, mln)..."
+          autocomplete="off"
+          aria-label="Tìm kiếm môn học"
+        />
+        <button type="button" id="clearSearchBtn" class="search-clear" title="Xóa tìm kiếm" aria-label="Xóa tìm kiếm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Thẻ "Tiếp tục ôn tập" -->
+      <section id="recentBanner" class="recent-banner" aria-label="Tiếp tục ôn tập">
+        <div class="recent-left">
+          <div id="recentIconBox" class="recent-icon-box"></div>
+          <div>
+            <div class="recent-label">Tiếp tục ôn tập</div>
+            <div id="recentTitle" class="recent-title"></div>
+            <div id="recentTime" class="recent-time"></div>
+          </div>
+        </div>
+        <a id="recentOpenLink" href="#" class="recent-btn">
+          <span>Mở lại</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
+      </section>
+
+      <!-- Lưới 3 thẻ môn học (render động bằng JS) -->
+      <section id="cardsGrid" class="cards-grid" aria-label="Danh sách môn học"></section>
+
+      <!-- Trạng thái trống khi tìm kiếm không thấy -->
+      <section id="emptyState" class="empty-state" aria-live="polite">
+        <h3>Không tìm thấy môn học phù hợp</h3>
+        <p>Hãy thử tìm với từ khóa khác như “gdqpan”, “kinh tế”, “triết” hoặc “vi mô”.</p>
+        <button type="button" id="emptyResetBtn" class="btn-primary">Xóa tìm kiếm</button>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <div class="container">
+      <p>Tiến độ học tập của từng môn được lưu tự động trên trình duyệt thiết bị của bạn.</p>
+    </div>
+  </footer>
+
+  <!-- ===================== MODAL: LỖI 404 MỘT MÔN CỤ THỂ ===================== -->
+  <div id="missingModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="missingModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="missingModalTitle">Chưa tìm thấy tệp môn học</h2>
+        <button type="button" class="modal-close" data-close-modal="missingModal" aria-label="Đóng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="missingModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="missingModal">Đóng</button>
+        <button type="button" class="btn-primary" id="missingOpenDiagBtn">Mở bảng Chẩn đoán tất cả</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: KIỂM TRA & SỬA LỖI 404 ===================== -->
+  <div id="diagModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="diagModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="diagModalTitle">Kiểm tra &amp; Sửa lỗi 404</h2>
+        <button type="button" class="modal-close" data-close-modal="diagModal" aria-label="Đóng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-note">
+          <strong>Hướng dẫn nhanh để không bị 404 trên GitHub Pages:</strong>
+          <ol class="guide-list" style="margin-top: 6px;">
+            <li>Đặt cả 4 tệp nằm <strong>ngang hàng ở gốc nhánh <code>main</code></strong>: <code>index.html</code>, <code>on_tap_gdqpan.html</code>, <code>econmaster.html</code>, <code>on_tap_triet_hoc_mln.html</code>.</li>
+            <li>Viết thường chính xác từng ký tự — GitHub Pages phân biệt chữ hoa và chữ thường.</li>
+            <li>Chỉnh sửa đường dẫn tại đây chỉ lưu trên trình duyệt này; để cả lớp cùng mở được không lỗi, hãy đặt đúng tên tệp trên GitHub.</li>
+          </ol>
+        </div>
+
+        <div id="diagList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="copyNamesBtn" class="btn-secondary">Sao chép bảng tên tệp chuẩn</button>
+          <button type="button" id="copyPathsBtn" class="btn-secondary">Sao chép đường dẫn mới</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="resetDefaultsBtn" class="btn-secondary">Khôi phục mặc định</button>
+          <button type="button" id="recheckAllBtn" class="btn-primary">Kiểm tra lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST ===================== -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span id="toastText">Đã sao chép</span>
+  </div>
+
+  <script>
+    (function () {
+      /* =====================================================================
+       * 1. CẤU HÌNH MẶC ĐỊNH 3 MÔN HỌC & KEYS LƯU TRỮ
+       * ===================================================================== */
+      const THEME_KEY = "hub_theme_preference";
+      const RECENT_KEY = "hub_recent_subject";
+      const CUSTOM_PATHS_KEY = "hub_custom_subject_paths_v1";
+      const GH_CACHE_PREFIX = "hub_gh_cache_v1_";
+      const GH_CACHE_TTL_MS = 2 * 60 * 1000; // Cache sessionStorage 2 phút
+
+      const SUBJECTS = [
+        {
+          id: "gdqpan",
+          title: "Giáo dục Quốc phòng & An ninh",
+          subtitle: "431 câu hỏi (Học phần 1 & Học phần 2)",
+          file: "on_tap_gdqpan.html",
+          keywords: ["gdqpan", "quoc phong", "an ninh", "gdqp", "qp"],
+          color: "#1d4ed8",
+          soft: "rgba(29, 78, 216, 0.14)",
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+        },
+        {
+          id: "econ",
+          title: "Kinh tế học (EconMaster)",
+          subtitle: "Đồ thị tương tác, máy tính, 22 flashcard & 25 câu trắc nghiệm",
+          file: "econmaster.html",
+          keywords: ["econ", "econmaster", "kinh te", "vi mo", "vimo"],
+          color: "#b45309",
+          soft: "rgba(217, 119, 6, 0.16)",
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>'
+        },
+        {
+          id: "triet",
+          title: "Triết học Mác - Lênin",
+          subtitle: "100 câu hỏi trọng tâm (Chương 1–3)",
+          file: "on_tap_triet_hoc_mln.html",
+          keywords: ["triet", "mln", "mac", "lenin", "triet hoc"],
+          color: "#0f766e",
+          soft: "rgba(15, 118, 110, 0.14)",
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+        }
+      ];
+
+      // Trạng thái runtime của từng môn
+      const statusMap = {};
+      SUBJECTS.forEach(s => {
+        statusMap[s.id] = {
+          state: "checking", // checking | ok | matched | missing | preview
+          resolvedHref: s.file,
+          matchedName: "",
+          reason: ""
+        };
+      });
+
+      let repoHtmlFiles = [];      // Danh sách file .html thực tế trong repo GitHub
+      let otherPagesRepos = [];    // Danh sách repo khác của cùng owner có bật GitHub Pages
+      let isPreviewEnv = false;
+
+      /* =====================================================================
+       * 2. TIỆN ÍCH (CHUẨN HÓA CHỮ, STORAGE, TOAST, COPY)
+       * ===================================================================== */
+      function normalizeText(str) {
+        return (str || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d");
+      }
+
+      function normalizeForMatch(str) {
+        return normalizeText(str)
+          .replace(/\.html?$/i, "")
+          .replace(/\(\d+\)/g, "")
+          .replace(/[^a-z0-9]/g, "");
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str == null ? "" : String(str);
+        return div.innerHTML;
+      }
+
+      function getCustomPaths() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_PATHS_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function setCustomPath(id, pathValue) {
+        const map = getCustomPaths();
+        const trimmed = (pathValue || "").trim();
+        if (!trimmed) delete map[id];
+        else map[id] = trimmed;
+        try { localStorage.setItem(CUSTOM_PATHS_KEY, JSON.stringify(map)); } catch (e) {}
+      }
+
+      function clearCustomPaths() {
+        try { localStorage.removeItem(CUSTOM_PATHS_KEY); } catch (e) {}
+      }
+
+      function getActiveTarget(subject) {
+        const custom = getCustomPaths()[subject.id];
+        return custom ? custom : subject.file;
+      }
+
+      const toastEl = document.getElementById("toast");
+      const toastText = document.getElementById("toastText");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function copyText(text, successMsg) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(successMsg || "Đã sao chép");
+        } catch (e) {
+          showToast("Không thể sao chép tự động");
+        }
+      }
+
+      /* =====================================================================
+       * 3. GIAO DIỆN SÁNG / TỐI
+       * ===================================================================== */
+      const rootEl = document.documentElement;
+      function applyTheme(theme) {
+        rootEl.setAttribute("data-theme", theme);
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      }
+      function getInitialTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === "light" || saved === "dark") return saved;
+        } catch (e) {}
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      applyTheme(getInitialTheme());
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        applyTheme(rootEl.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      /* =====================================================================
+       * 4. NHẬN DIỆN MÔI TRƯỜNG & KIỂM TRA 404 THÔNG MINH
+       * ===================================================================== */
+      function detectSandboxOrLocal() {
+        const proto = window.location.protocol;
+        const host = (window.location.hostname || "").toLowerCase();
+        if (proto === "file:" || proto === "about:" || proto === "blob:" || proto === "data:") return true;
+        if (!host || host.includes("googleusercontent.com") || host.includes("usercontent.goog")) return true;
+        return false;
+      }
+
+      function parseGitHubPagesLocation() {
+        const host = (window.location.hostname || "").toLowerCase();
+        if (!host.endsWith(".github.io")) return null;
+        const owner = host.slice(0, -".github.io".length);
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        // Nếu path rỗng hoặc chỉ có index.html -> user site: owner.github.io
+        if (parts.length === 0 || (parts.length === 1 && parts[0].toLowerCase().endsWith(".html"))) {
+          return { owner, repo: `${owner}.github.io`, baseDir: "" };
+        }
+        const repo = parts[0];
+        const rest = parts.slice(1);
+        if (rest.length > 0 && rest[rest.length - 1].toLowerCase().endsWith(".html")) rest.pop();
+        return { owner, repo, baseDir: rest.join("/") };
+      }
+
+      function getSessionCache(key) {
+        try {
+          const raw = sessionStorage.getItem(GH_CACHE_PREFIX + key);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts > GH_CACHE_TTL_MS) return null;
+          return parsed.data;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function setSessionCache(key, data) {
+        try {
+          sessionStorage.setItem(GH_CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data }));
+        } catch (e) {}
+      }
+
+      async function headCheckUrl(targetPath) {
+        try {
+          const res = await fetch(targetPath, { method: "HEAD", cache: "no-store" });
+          return res.ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function fetchGitHubRepoHtmlFiles(info) {
+        const cacheKey = `files_${info.owner}_${info.repo}_${info.baseDir}`;
+        const cached = getSessionCache(cacheKey);
+        if (cached) return cached;
+
+        const collected = [];
+        const basePath = info.baseDir ? `/${info.baseDir}` : "";
+        const rootUrl = `https://api.github.com/repos/${encodeURIComponent(info.owner)}/${encodeURIComponent(info.repo)}/contents${basePath}`;
+
+        try {
+          const res = await fetch(rootUrl);
+          if (!res.ok) return [];
+          const items = await res.json();
+          if (!Array.isArray(items)) return [];
+
+          const subDirs = [];
+          for (const item of items) {
+            if (item.type === "file" && /\.html?$/i.test(item.name)) {
+              collected.push({ name: item.name, path: item.name });
+            } else if (item.type === "dir" && subDirs.length < 6) {
+              subDirs.push(item.name);
+            }
+          }
+
+          // Quét thêm tối đa 1 cấp thư mục con
+          for (const dirName of subDirs) {
+            try {
+              const subUrl = `${rootUrl}/${encodeURIComponent(dirName)}`;
+              const subRes = await fetch(subUrl);
+              if (!subRes.ok) continue;
+              const subItems = await subRes.json();
+              if (!Array.isArray(subItems)) continue;
+              for (const si of subItems) {
+                if (si.type === "file" && /\.html?$/i.test(si.name)) {
+                  collected.push({ name: si.name, path: `${dirName}/${si.name}` });
+                }
+              }
+            } catch (e) {}
+          }
+        } catch (e) {}
+
+        setSessionCache(cacheKey, collected);
+        return collected;
+      }
+
+      async function fetchOtherPagesRepos(owner, currentRepo) {
+        const cacheKey = `repos_${owner}`;
+        const cached = getSessionCache(cacheKey);
+        if (cached) return cached;
+
+        const results = [];
+        try {
+          const res = await fetch(`https://api.github.com/users/${encodeURIComponent(owner)}/repos?per_page=100`);
+          if (!res.ok) return [];
+          const repos = await res.json();
+          if (!Array.isArray(repos)) return [];
+          for (const r of repos) {
+            if (r.has_pages && r.name && r.name.toLowerCase() !== currentRepo.toLowerCase()) {
+              results.push({
+                name: r.name,
+                url: `https://${owner}.github.io/${r.name}/`
+              });
+            }
+          }
+        } catch (e) {}
+
+        setSessionCache(cacheKey, results);
+        return results;
+      }
+
+      function findBestHtmlMatch(subject, files) {
+        const targetNorm = normalizeForMatch(subject.file);
+        const candidates = files.filter(f => f.name.toLowerCase() !== "index.html");
+
+        // 1. Khớp chính xác không phân biệt hoa/thường hoặc bỏ "(1)"
+        const exact = candidates.find(f => normalizeForMatch(f.name) === targetNorm);
+        if (exact) return exact;
+
+        // 2. Khớp theo từ khóa của môn
+        const kwNorms = subject.keywords.map(k => normalizeForMatch(k));
+        for (const f of candidates) {
+          const fn = normalizeForMatch(f.path);
+          if (kwNorms.some(kw => kw && fn.includes(kw))) return f;
+        }
+        return null;
+      }
+
+      async function runAllChecks() {
+        isPreviewEnv = detectSandboxOrLocal();
+        repoHtmlFiles = [];
+        otherPagesRepos = [];
+
+        if (isPreviewEnv) {
+          SUBJECTS.forEach(s => {
+            statusMap[s.id] = {
+              state: "preview",
+              resolvedHref: getActiveTarget(s),
+              matchedName: "",
+              reason: "Đang xem trước riêng tệp index.html."
+            };
+          });
+          renderCards();
+          updateNoticeBanner();
+          return;
+        }
+
+        // Đặt trạng thái đang kiểm tra
+        SUBJECTS.forEach(s => {
+          const target = getActiveTarget(s);
+          statusMap[s.id] = { state: "checking", resolvedHref: target, matchedName: "", reason: "" };
+        });
+        renderCards();
+
+        // Kiểm tra song song HEAD từng môn
+        let hasMissing = false;
+        await Promise.all(SUBJECTS.map(async s => {
+          const target = getActiveTarget(s);
+          // Nếu là URL ngoài (https://...), mặc định bỏ qua CORS HEAD lỗi nếu khác origin
+          const isExternalUrl = /^https?:\/\//i.test(target) && !target.startsWith(window.location.origin);
+          if (isExternalUrl) {
+            statusMap[s.id] = { state: "ok", resolvedHref: target, matchedName: "", reason: "" };
+            return;
+          }
+          const ok = await headCheckUrl(target);
+          if (ok) {
+            statusMap[s.id] = { state: "ok", resolvedHref: target, matchedName: "", reason: "" };
+          } else {
+            hasMissing = true;
+            statusMap[s.id] = {
+              state: "missing",
+              resolvedHref: target,
+              matchedName: "",
+              reason: `Chưa tìm thấy tệp "${target}" cùng thư mục với index.html.`
+            };
+          }
+        }));
+
+        // Nếu có môn thiếu VÀ đang chạy trên GitHub Pages -> quét repo tự khớp thông minh
+        const ghInfo = parseGitHubPagesLocation();
+        if (hasMissing && ghInfo) {
+          repoHtmlFiles = await fetchGitHubRepoHtmlFiles(ghInfo);
+          let stillMissing = false;
+
+          for (const s of SUBJECTS) {
+            if (statusMap[s.id].state !== "missing") continue;
+            const match = findBestHtmlMatch(s, repoHtmlFiles);
+            if (match) {
+              statusMap[s.id] = {
+                state: "matched",
+                resolvedHref: `./${match.path}`,
+                matchedName: match.path,
+                reason: ""
+              };
+            } else {
+              stillMissing = true;
+            }
+          }
+
+          if (stillMissing) {
+            otherPagesRepos = await fetchOtherPagesRepos(ghInfo.owner, ghInfo.repo);
+          }
+        }
+
+        renderCards();
+        updateNoticeBanner();
+      }
+
+      /* =====================================================================
+       * 5. HIỂN THỊ GIAO DIỆN (CARDS, BANNER, RECENT)
+       * ===================================================================== */
+      function getStatusBadgeHtml(st) {
+        if (st.state === "ok") {
+          return '<span class="status-badge status-ok"><span class="status-dot"></span>Sẵn sàng</span>';
+        }
+        if (st.state === "matched") {
+          return `<span class="status-badge status-matched" title="Đã tự khớp: ${escapeHtml(st.matchedName)}"><span class="status-dot"></span>Đã tự khớp: ${escapeHtml(st.matchedName)}</span>`;
+        }
+        if (st.state === "missing") {
+          return '<span class="status-badge status-missing"><span class="status-dot"></span>Chưa thấy file (404)</span>';
+        }
+        if (st.state === "preview") {
+          return '<span class="status-badge status-preview"><span class="status-dot"></span>Chế độ xem trước</span>';
+        }
+        return '<span class="status-badge">Đang kiểm tra…</span>';
+      }
+
+      function renderCards() {
+        const grid = document.getElementById("cardsGrid");
+        const query = normalizeText(document.getElementById("searchInput").value.trim());
+        let visibleCount = 0;
+
+        grid.innerHTML = SUBJECTS.map(s => {
+          const hay = normalizeText(`${s.title} ${s.subtitle} ${s.keywords.join(" ")} ${s.file}`);
+          const matched = !query || hay.includes(query);
+          if (matched) visibleCount++;
+          const st = statusMap[s.id];
+
+          return `
+            <a href="${escapeHtml(st.resolvedHref)}"
+               class="subject-card theme-${s.id}"
+               data-subject-id="${s.id}"
+               style="display:${matched ? "flex" : "none"}">
+              <div class="card-top">
+                <div class="card-icon" aria-hidden="true">${s.svg}</div>
+                ${getStatusBadgeHtml(st)}
+              </div>
+              <h2 class="card-title">${escapeHtml(s.title)}</h2>
+              <p class="card-desc">${escapeHtml(s.subtitle)}</p>
+              <div class="card-file-pill" title="${escapeHtml(st.resolvedHref)}">${escapeHtml(st.resolvedHref)}</div>
+              <div class="card-footer">
+                <span>${st.state === "missing" ? "Xem hướng dẫn sửa 404" : "Bắt đầu ôn tập"}</span>
+                <span class="card-arrow" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                  </svg>
+                </span>
+              </div>
+            </a>
+          `;
+        }).join("");
+
+        grid.style.display = visibleCount > 0 ? "grid" : "none";
+        document.getElementById("emptyState").classList.toggle("visible", visibleCount === 0);
+
+        // Chặn chuyển hướng sang trang 404 thô nếu tệp đang thiếu hoặc ở chế độ xem trước
+        grid.querySelectorAll(".subject-card").forEach(card => {
+          card.addEventListener("click", e => {
+            const id = card.dataset.subjectId;
+            const st = statusMap[id];
+            if (st.state === "missing" || st.state === "preview") {
+              e.preventDefault();
+              openMissingModal(id);
+              return;
+            }
+            saveRecentSubject(id);
+          });
+        });
+      }
+
+      function updateNoticeBanner() {
+        const banner = document.getElementById("noticeBanner");
+        const text = document.getElementById("noticeText");
+        const btn = document.getElementById("noticeActionBtn");
+        const dot = document.getElementById("diagAlertDot");
+
+        const missingCount = SUBJECTS.filter(s => statusMap[s.id].state === "missing").length;
+
+        if (isPreviewEnv) {
+          banner.className = "notice-banner visible";
+          text.textContent = "Đang xem trước riêng tệp index.html — để mở 3 môn, hãy đặt index.html cùng cấp với 3 tệp môn học trên GitHub Pages.";
+          btn.textContent = "Xem hướng dẫn & Cài đặt";
+          dot.classList.remove("visible");
+        } else if (missingCount > 0) {
+          banner.className = "notice-banner visible is-error";
+          text.textContent = `Phát hiện ${missingCount} môn học chưa tìm thấy tệp (lỗi 404). Hệ thống đã chặn lỗi để bạn kiểm tra và gắn đúng link.`;
+          btn.textContent = "Chẩn đoán & Sửa lỗi 404";
+          dot.classList.add("visible");
+        } else {
+          banner.className = "notice-banner";
+          dot.classList.remove("visible");
+        }
+      }
+
+      /* =====================================================================
+       * 6. "TIẾP TỤC ÔN TẬP" (RECENT)
+       * ===================================================================== */
+      function formatVisitTime(ts) {
+        if (!ts) return "Vừa truy cập";
+        const diffSec = Math.floor((Date.now() - ts) / 1000);
+        if (diffSec < 60) return "Vừa truy cập vài giây trước";
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `Truy cập ${diffMin} phút trước`;
+        const diffHour = Math.floor(diffMin / 60);
+        if (diffHour < 24) return `Truy cập ${diffHour} giờ trước`;
+        const d = new Date(ts);
+        return `Mở lần cuối ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+      }
+
+      function saveRecentSubject(id) {
+        try { localStorage.setItem(RECENT_KEY, JSON.stringify({ id, time: Date.now() })); } catch (e) {}
+      }
+
+      function renderRecentBanner() {
+        try {
+          const raw = localStorage.getItem(RECENT_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          const s = SUBJECTS.find(x => x.id === data.id);
+          if (!s) return;
+          const st = statusMap[s.id];
+
+          const box = document.getElementById("recentIconBox");
+          box.innerHTML = s.svg;
+          box.style.backgroundColor = s.soft;
+          box.style.color = s.color;
+          document.getElementById("recentTitle").textContent = s.title;
+          document.getElementById("recentTime").textContent = formatVisitTime(data.time);
+
+          const link = document.getElementById("recentOpenLink");
+          link.href = st.resolvedHref;
+          link.style.backgroundColor = s.color;
+          link.onclick = e => {
+            if (st.state === "missing" || st.state === "preview") {
+              e.preventDefault();
+              openMissingModal(s.id);
+              return;
+            }
+            saveRecentSubject(s.id);
+          };
+          document.getElementById("recentBanner").classList.add("visible");
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+       * 7. MODAL CHẨN ĐOÁN & SỬA LỖI 404
+       * ===================================================================== */
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      document.querySelectorAll("[data-close-modal]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(bd => {
+        bd.addEventListener("click", e => {
+          if (e.target === bd) bd.classList.remove("open");
+        });
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        }
+      });
+
+      function buildSuggestionsHtml(subject) {
+        const chips = [];
+        repoHtmlFiles
+          .filter(f => f.name.toLowerCase() !== "index.html")
+          .forEach(f => {
+            chips.push({ label: f.path, value: `./${f.path}` });
+          });
+
+        const kwNorms = subject.keywords.map(k => normalizeForMatch(k));
+        otherPagesRepos.forEach(r => {
+          const rn = normalizeForMatch(r.name);
+          if (kwNorms.some(kw => kw && rn.includes(kw)) || otherPagesRepos.length <= 5) {
+            chips.push({ label: `Repo: ${r.name}`, value: r.url });
+          }
+        });
+
+        if (chips.length === 0) return "";
+        return `
+          <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-top:4px;">Gợi ý bấm chọn nhanh tìm thấy trên GitHub:</div>
+          <div class="suggest-list">
+            ${chips.map(c => `<button type="button" class="suggest-chip" data-pick-id="${subject.id}" data-pick-val="${escapeHtml(c.value)}">${escapeHtml(c.label)}</button>`).join("")}
+          </div>
+        `;
+      }
+
+      function openMissingModal(subjectId) {
+        const s = SUBJECTS.find(x => x.id === subjectId);
+        if (!s) return;
+        const st = statusMap[s.id];
+        const currentTarget = getActiveTarget(s);
+
+        document.getElementById("missingModalTitle").textContent = s.title;
+        const body = document.getElementById("missingModalBody");
+
+        body.innerHTML = `
+          <div class="modal-note ${st.state === "missing" ? "warn" : ""}">
+            ${st.state === "preview"
+              ? `Đang xem trước riêng tệp <code>index.html</code>. Để mở được <strong>${escapeHtml(s.title)}</strong>, hãy đặt tệp <code>${escapeHtml(s.file)}</code> cùng cấp với <code>index.html</code> trên GitHub Pages.`
+              : `Chưa tìm thấy tệp <code>${escapeHtml(currentTarget)}</code> cùng thư mục với <code>index.html</code>.`
+            }
+          </div>
+
+          <div class="diag-item">
+            <div class="diag-item-head">
+              <span class="diag-title">Tên tệp chuẩn trên GitHub</span>
+              <button type="button" class="btn-secondary" id="copyExactFileBtn">Sao chép tên chuẩn</button>
+            </div>
+            <div class="card-file-pill" style="margin-bottom:0;">${escapeHtml(s.file)}</div>
+          </div>
+
+          <div class="diag-item">
+            <label for="singleCustomInput" class="diag-title">Đường dẫn tùy chỉnh (chỉ lưu trên trình duyệt này)</label>
+            <div class="diag-input-row">
+              <input id="singleCustomInput" type="text" class="diag-input" value="${escapeHtml(currentTarget)}" placeholder="vd: ${escapeHtml(s.file)} hoặc https://..." />
+              <button type="button" id="saveSingleCustomBtn" class="btn-primary">Lưu &amp; Kiểm tra</button>
+            </div>
+            ${buildSuggestionsHtml(s)}
+            <p style="font-size:0.76rem;color:var(--text-muted);">Lưu ý: Thay đổi này chỉ lưu cục bộ trên máy bạn. Để cả lớp cùng vào không lỗi 404, hãy đổi đúng tên tệp trên GitHub.</p>
+          </div>
+        `;
+
+        document.getElementById("copyExactFileBtn").addEventListener("click", () => {
+          copyText(s.file, `Đã sao chép "${s.file}"`);
+        });
+
+        document.getElementById("saveSingleCustomBtn").addEventListener("click", async () => {
+          setCustomPath(s.id, document.getElementById("singleCustomInput").value);
+          closeModal("missingModal");
+          await runAllChecks();
+          renderRecentBanner();
+          showToast("Đã lưu đường dẫn và kiểm tra lại");
+        });
+
+        body.querySelectorAll(".suggest-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            document.getElementById("singleCustomInput").value = chip.dataset.pickVal;
+          });
+        });
+
+        openModal("missingModal");
+      }
+
+      function renderDiagModalList() {
+        const list = document.getElementById("diagList");
+        list.innerHTML = SUBJECTS.map(s => {
+          const st = statusMap[s.id];
+          const val = getActiveTarget(s);
+          return `
+            <div class="diag-item">
+              <div class="diag-item-head">
+                <span class="diag-title">${escapeHtml(s.title)}</span>
+                ${getStatusBadgeHtml(st)}
+              </div>
+              <div class="diag-input-row">
+                <input type="text" class="diag-input" data-diag-input="${s.id}" value="${escapeHtml(val)}" placeholder="${escapeHtml(s.file)}" />
+              </div>
+              ${buildSuggestionsHtml(s)}
+            </div>
+          `;
+        }).join("");
+
+        list.querySelectorAll(".suggest-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            const inp = list.querySelector(`[data-diag-input="${chip.dataset.pickId}"]`);
+            if (inp) inp.value = chip.dataset.pickVal;
+          });
+        });
+      }
+
+      function openDiagModal() {
+        renderDiagModalList();
+        openModal("diagModal");
+      }
+
+      document.getElementById("openDiagBtn").addEventListener("click", openDiagModal);
+      document.getElementById("noticeActionBtn").addEventListener("click", openDiagModal);
+      document.getElementById("missingOpenDiagBtn").addEventListener("click", () => {
+        closeModal("missingModal");
+        openDiagModal();
+      });
+
+      document.getElementById("recheckAllBtn").addEventListener("click", async () => {
+        document.querySelectorAll("[data-diag-input]").forEach(inp => {
+          setCustomPath(inp.dataset.diagInput, inp.value);
+        });
+        await runAllChecks();
+        renderDiagModalList();
+        renderRecentBanner();
+        showToast("Đã kiểm tra lại cả 3 môn học");
+      });
+
+      document.getElementById("resetDefaultsBtn").addEventListener("click", async () => {
+        clearCustomPaths();
+        await runAllChecks();
+        renderDiagModalList();
+        renderRecentBanner();
+        showToast("Đã khôi phục tên tệp mặc định");
+      });
+
+      document.getElementById("copyNamesBtn").addEventListener("click", () => {
+        const txt = "index.html\n" + SUBJECTS.map(s => s.file).join("\n");
+        copyText(txt, "Đã sao chép bảng 4 tên tệp chuẩn");
+      });
+
+      document.getElementById("copyPathsBtn").addEventListener("click", () => {
+        const obj = {};
+        SUBJECTS.forEach(s => { obj[s.id] = getActiveTarget(s); });
+        copyText(JSON.stringify(obj, null, 2), "Đã sao chép cấu hình đường dẫn");
+      });
+
+      /* =====================================================================
+       * 8. TÌM KIẾM & CHIA SẺ LINK
+       * ===================================================================== */
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+      searchInput.addEventListener("input", () => {
+        clearSearchBtn.classList.toggle("visible", searchInput.value.trim().length > 0);
+        renderCards();
+      });
+
+      function resetSearch() {
+        searchInput.value = "";
+        clearSearchBtn.classList.remove("visible");
+        renderCards();
+        searchInput.focus();
+      }
+      clearSearchBtn.addEventListener("click", resetSearch);
+      document.getElementById("emptyResetBtn").addEventListener("click", resetSearch);
+
+      document.getElementById("shareBtn").addEventListener("click", () => {
+        copyText(window.location.href, "Đã sao chép liên kết trang chủ");
+      });
+
+      /* =====================================================================
+       * 9. KHỞI CHẠY
+       * ===================================================================== */
+      renderCards();
+      runAllChecks().then(() => renderRecentBanner());
+    })();
+  </script>
+</body>
+</html>
